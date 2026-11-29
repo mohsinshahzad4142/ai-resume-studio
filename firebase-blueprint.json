@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account, subscription tier, AI credits balance, and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 2048 },
+        "plan": { "type": "string", "enum": ["free", "pro"] },
+        "credits": { "type": "integer" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "plan", "credits", "role", "createdAt", "updatedAt"]
+    },
+    "ResumeDoc": {
+      "title": "ResumeDoc",
+      "description": "User-owned resume document storing structured content, layout config, and visual styles.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "templateId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "isPublic": { "type": "boolean" },
+        "slug": { "type": "string", "maxLength": 100 },
+        "viewsCount": { "type": "integer" },
+        "atsScore": { "type": "integer" },
+        "content": { "type": "object", "description": "Structured resume sections and personal info." },
+        "styles": { "type": "object", "description": "Typography, spacing, colors, and photo settings." },
+        "layout": { "type": "object", "description": "Column mode and ordered section placement." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "title", "templateId", "isPublic", "content", "styles", "layout", "createdAt", "updatedAt"]
+    },
+    "ResumeVersionDoc": {
+      "title": "ResumeVersionDoc",
+      "description": "Immutable version snapshot of a resume document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resumeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "templateId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "content": { "type": "object" },
+        "styles": { "type": "object" },
+        "layout": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "resumeId", "ownerId", "label", "templateId", "content", "styles", "layout", "createdAt"]
+    },
+    "PublicResumeDoc": {
+      "title": "PublicResumeDoc",
+      "description": "PII-isolated public projection of a shared resume accessible by slug.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resumeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "templateId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "isPublic": { "type": "boolean" },
+        "content": { "type": "object" },
+        "styles": { "type": "object" },
+        "layout": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "resumeId", "ownerId", "title", "templateId", "isPublic", "content", "styles", "layout", "updatedAt"]
+    },
+    "AIUsageDoc": {
+      "title": "AIUsageDoc",
+      "description": "Audit log of AI feature invocations and credit deductions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "creditsUsed": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "action", "model", "creditsUsed", "createdAt"]
+    },
+    "CouponDoc": {
+      "title": "CouponDoc",
+      "description": "Admin-managed promotional discount coupon.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "discountPercent": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "maxUses": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "discountPercent", "active", "maxUses", "usedCount", "createdAt"]
+    },
+    "AdminDoc": {
+      "title": "AdminDoc",
+      "description": "Trusted admin privilege registry document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, subscription tier, and AI credit balance."
+    },
+    "/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeDoc" },
+      "description": "Private user resume documents."
+    },
+    "/resumes/{resumeId}/versions/{versionId}": {
+      "schema": { "$ref": "#/entities/ResumeVersionDoc" },
+      "description": "Version snapshots owned by the parent resume owner."
+    },
+    "/publicResumes/{slug}": {
+      "schema": { "$ref": "#/entities/PublicResumeDoc" },
+      "description": "Publicly shareable resume views isolated from user PII."
+    },
+    "/aiUsage/{usageId}": {
+      "schema": { "$ref": "#/entities/AIUsageDoc" },
+      "description": "AI usage telemetry per user for dashboard and admin analytics."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/CouponDoc" },
+      "description": "Discount coupons managed by administrators."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminDoc" },
+      "description": "Trusted admin UID allowlist."
+    }
+  }
+}

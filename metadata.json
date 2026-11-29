@@ -1,0 +1,6 @@
+{
+  "name": "AI Resume Studio",
+  "description": "Full-stack AI-powered Resume & CV Builder with 20+ JSON templates, live canvas editing, ATS scoring, Career Kit, and multi-mode workflows.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

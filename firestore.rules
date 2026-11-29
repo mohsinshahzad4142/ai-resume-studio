@@ -1,0 +1,312 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'mohsinshahzad4142@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'plan', 'credits', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'plan', 'credits', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2048))
+        && data.plan in ['free', 'pro']
+        && data.credits is int && data.credits >= 0 && data.credits <= 100000
+        && data.role in ['user', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResume(data) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'templateId', 'isPublic', 'content', 'styles', 'layout', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'templateId', 'isPublic', 'slug', 'viewsCount', 'atsScore', 'content', 'styles', 'layout', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 64
+        && data.isPublic is bool
+        && (!('slug' in data) || (data.slug is string && data.slug.size() <= 100))
+        && (!('viewsCount' in data) || (data.viewsCount is int && data.viewsCount >= 0))
+        && (!('atsScore' in data) || (data.atsScore is int && data.atsScore >= 0 && data.atsScore <= 100))
+        && data.content is map
+        && data.styles is map
+        && data.layout is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResumeVersion(data) {
+      return data.keys().hasAll(['id', 'resumeId', 'ownerId', 'label', 'templateId', 'content', 'styles', 'layout', 'createdAt'])
+        && data.keys().hasOnly(['id', 'resumeId', 'ownerId', 'label', 'templateId', 'content', 'styles', 'layout', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.resumeId)
+        && isValidId(data.ownerId)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 64
+        && data.content is map
+        && data.styles is map
+        && data.layout is map
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPublicResume(data) {
+      return data.keys().hasAll(['slug', 'resumeId', 'ownerId', 'title', 'templateId', 'isPublic', 'content', 'styles', 'layout', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'resumeId', 'ownerId', 'title', 'templateId', 'isPublic', 'content', 'styles', 'layout', 'updatedAt'])
+        && isValidId(data.slug)
+        && isValidId(data.resumeId)
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.templateId is string && data.templateId.size() >= 1 && data.templateId.size() <= 64
+        && data.isPublic is bool
+        && data.content is map
+        && data.styles is map
+        && data.layout is map
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAIUsage(data) {
+      return data.keys().hasAll(['id', 'userId', 'action', 'model', 'creditsUsed', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'action', 'model', 'creditsUsed', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 64
+        && data.model is string && data.model.size() >= 1 && data.model.size() <= 64
+        && data.creditsUsed is int && data.creditsUsed >= 0 && data.creditsUsed <= 100
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCoupon(data) {
+      return data.keys().hasAll(['id', 'code', 'discountPercent', 'active', 'maxUses', 'usedCount', 'createdAt'])
+        && data.keys().hasOnly(['id', 'code', 'discountPercent', 'active', 'maxUses', 'usedCount', 'createdAt'])
+        && isValidId(data.id)
+        && data.code is string && data.code.size() >= 2 && data.code.size() <= 32
+        && data.discountPercent is int && data.discountPercent >= 1 && data.discountPercent <= 100
+        && data.active is bool
+        && data.maxUses is int && data.maxUses >= 1 && data.maxUses <= 100000
+        && data.usedCount is int && data.usedCount >= 0 && data.usedCount <= 100000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Users Collection (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().role == 'user' && incoming().plan == 'free' && incoming().credits == 25)
+        );
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && (
+              (incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])) ||
+              (incoming().diff(existing()).affectedKeys().hasOnly(['credits', 'updatedAt']) && incoming().credits <= existing().credits) ||
+              (incoming().diff(existing()).affectedKeys().hasOnly(['plan', 'credits', 'updatedAt']) && incoming().plan == 'pro')
+            )
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 2. Resumes Collection
+    match /resumes/{resumeId} {
+      allow get: if isValidId(resumeId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(resumeId)
+        && isValidResume(incoming())
+        && incoming().id == resumeId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(resumeId)
+        && isValidResume(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(existing().ownerId) && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['title', 'templateId', 'content', 'styles', 'layout', 'atsScore', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['isPublic', 'slug', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount', 'updatedAt'])
+            )
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(resumeId) && (isOwner(existing().ownerId) || isAdmin());
+
+      // Version History Subcollection (Master Gate checks parent resume owner)
+      match /versions/{versionId} {
+        allow get: if isValidId(resumeId) && isValidId(versionId) && isSignedIn() && (
+          get(/databases/$(database)/documents/resumes/$(resumeId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+        allow list: if isValidId(resumeId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+        allow create: if isVerified()
+          && isValidId(resumeId)
+          && isValidId(versionId)
+          && isValidResumeVersion(incoming())
+          && incoming().id == versionId
+          && incoming().resumeId == resumeId
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/resumes/$(resumeId))
+          && get(/databases/$(database)/documents/resumes/$(resumeId)).data.ownerId == request.auth.uid;
+
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(resumeId) && isValidId(versionId) && (
+          get(/databases/$(database)/documents/resumes/$(resumeId)).data.ownerId == request.auth.uid || isAdmin()
+        );
+      }
+    }
+
+    // 3. Public Resumes Projection (Strictly PII-isolated)
+    match /publicResumes/{slug} {
+      allow get: if isValidId(slug) && (existing().isPublic == true || isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(slug)
+        && isValidPublicResume(incoming())
+        && incoming().slug == slug
+        && incoming().ownerId == request.auth.uid
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/resumes/$(incoming().resumeId))
+        && get(/databases/$(database)/documents/resumes/$(incoming().resumeId)).data.ownerId == request.auth.uid;
+
+      allow update: if isVerified()
+        && isValidId(slug)
+        && isValidPublicResume(incoming())
+        && incoming().slug == existing().slug
+        && incoming().resumeId == existing().resumeId
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(existing().ownerId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'templateId', 'isPublic', 'content', 'styles', 'layout', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(slug) && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // 4. AI Usage Telemetry
+    match /aiUsage/{usageId} {
+      allow get: if isValidId(usageId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(usageId)
+        && isValidAIUsage(incoming())
+        && incoming().id == usageId
+        && incoming().userId == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(usageId) && isAdmin();
+    }
+
+    // 5. Coupons Collection
+    match /coupons/{couponId} {
+      allow get: if isValidId(couponId) && isSignedIn();
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(couponId)
+        && isValidCoupon(incoming())
+        && incoming().id == couponId
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(couponId)
+        && isValidCoupon(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'discountPercent', 'active', 'maxUses', 'usedCount']);
+
+      allow delete: if isValidId(couponId) && isAdmin();
+    }
+
+    // 6. Admins Registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isValidId(userId) && isAdmin() && isValidAdmin(incoming());
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+  }
+}
