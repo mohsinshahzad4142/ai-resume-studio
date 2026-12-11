@@ -1,0 +1,105 @@
+{
+  "templateId": "google-engineering",
+  "content": {
+    "personal": {
+      "fullName": "Jordan Patel",
+      "headline": "Senior Full-Stack & Distributed Systems Engineer",
+      "email": "jordan.patel@example.com",
+      "phone": "+1 (555) 014-8821",
+      "location": "San Francisco, CA",
+      "website": "https://jordanpatel.example.dev",
+      "linkedin": "https://linkedin.com/in/jordan-patel-example",
+      "github": "https://github.com/jordanpatel-example",
+      "photoUrl": ""
+    },
+    "summary": "Senior Full-Stack Software Engineer with 7+ years designing high-throughput TypeScript, React, Node.js, and PostgreSQL web platforms serving 4M+ monthly active users. Reduced cloud latency by 38% and mentored 12 engineers across multi-region product teams.",
+    "experience": [
+      {
+        "id": "exp-1",
+        "role": "Senior Software Engineer",
+        "company": "Northstar Cloud Systems",
+        "location": "San Francisco, CA",
+        "startDate": "2022-03",
+        "endDate": "Present",
+        "current": true,
+        "bullets": [
+          "Architected multi-tenant GraphQL and REST API gateway in TypeScript and Node.js handling 18,000 requests per second with 99.98% uptime.",
+          "Reduced p95 checkout query latency by 41% by introducing Redis read-through caching and partitioning PostgreSQL event tables.",
+          "Led migration of legacy frontend monolith to modular React 19 and Next.js micro-frontends, cutting CI build duration from 24 to 7 minutes.",
+          "Mentored 6 mid-level engineers through weekly architecture reviews and automated Playwright regression pipelines."
+        ]
+      },
+      {
+        "id": "exp-2",
+        "role": "Software Engineer II",
+        "company": "Vanguard Logistics Tech",
+        "location": "Seattle, WA",
+        "startDate": "2019-06",
+        "endDate": "2022-02",
+        "current": false,
+        "bullets": [
+          "Built real-time fleet telemetry dashboard using React, WebSockets, and Kafka streams for 14,000 active commercial vehicles.",
+          "Responsible for designing automated Docker and Kubernetes deployment workflows across 3 AWS regions.",
+          "Increased unit and integration test coverage from 46% to 89% across critical billing and invoicing services"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "id": "edu-1",
+        "degree": "B.S. in Computer Science",
+        "school": "University of Washington",
+        "location": "Seattle, WA",
+        "startDate": "2015-09",
+        "endDate": "2019-05",
+        "gpa": "3.82",
+        "honors": "Magna Cum Laude"
+      }
+    ],
+    "projects": [
+      {
+        "id": "proj-1",
+        "name": "PulseQueue Open-Source Job Scheduler",
+        "role": "Creator & Maintainer",
+        "url": "https://github.com/jordanpatel-example/pulsequeue",
+        "description": "Lightweight Redis-backed distributed task queue written in TypeScript with dead-letter retry policies.",
+        "highlights": [
+          "Adopted by 1,900+ GitHub stars and benchmarked at 12,500 jobs/sec on single-node Redis."
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "id": "sk-1",
+        "category": "Languages & Web",
+        "items": ["TypeScript", "JavaScript", "React", "Next.js", "Node.js", "Python", "SQL"]
+      },
+      {
+        "id": "sk-2",
+        "category": "Infrastructure & Data",
+        "items": ["PostgreSQL", "Redis", "Docker", "Kubernetes", "AWS", "Kafka", "GraphQL"]
+      }
+    ],
+    "certifications": [
+      {
+        "id": "cert-1",
+        "name": "AWS Certified Solutions Architect – Associate",
+        "issuer": "Amazon Web Services",
+        "date": "2023-08",
+        "credentialUrl": ""
+      }
+    ],
+    "languages": [
+      {
+        "id": "lang-1",
+        "name": "English",
+        "proficiency": "Native"
+      },
+      {
+        "id": "lang-2",
+        "name": "Spanish",
+        "proficiency": "Professional Working"
+      }
+    ]
+  }
+}

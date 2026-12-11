@@ -1,0 +1,28 @@
+{
+  "name": "ai-resume-studio-skill",
+  "version": "1.0.0",
+  "description": "Standalone Agensi AI Agent Skill for AI Resume Studio — resume parsing, generation, 10-dimension ATS scoring, job description matching, optimization, 22 JSON templates, and multi-format export.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "analyze": "tsx scripts/analyze-resume.ts",
+    "ats": "tsx scripts/calculate-ats-score.ts",
+    "generate": "tsx scripts/generate-resume.ts",
+    "optimize": "tsx scripts/optimize-resume.ts",
+    "match": "tsx scripts/match-job-description.ts",
+    "export": "tsx scripts/export-resume.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "docx": "^9.16.2",
+    "mammoth": "^1.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.0"
+  }
+}
